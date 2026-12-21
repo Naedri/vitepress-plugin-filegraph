@@ -19,11 +19,11 @@ export interface GraphData {
 }
 
 export interface GenerateGraphOptions {
-  /** Dossier contenant les fichiers Markdown. Default: "docs" */
+  /** Directory containing the Markdown files. Default: "docs" */
   docsDir?: string;
-  /** Chemin de sortie du fichier JSON. Default: "<docsDir>/public/graph.json" */
+  /** Output path for the JSON file. Default: "<docsDir>/public/graph.json" */
   outputPath?: string;
-  /** Patterns glob supplémentaires à ignorer */
+  /** Additional glob patterns to ignore */
   ignore?: string[];
 }
 

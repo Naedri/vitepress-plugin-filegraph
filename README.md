@@ -1,6 +1,6 @@
 # vitepress-plugin-filegraph
 
-Génère un graphe depuis les fichiers Markdown d’un site VitePress et l’affiche avec un conteneur `:::graph`.
+Generates a graph from the Markdown files of a VitePress site and displays it with a `:::graph` container.
 
 ## Installation
 
@@ -8,9 +8,9 @@ Génère un graphe depuis les fichiers Markdown d’un site VitePress et l’aff
 pnpm add vitepress-plugin-filegraph
 ```
 
-## Génération du graphe
+## Generating the graph
 
-Utilisez `generateGraph` depuis le point d’entrée Node du plugin. Par défaut, les Markdown sont lus dans `docs` et le JSON est écrit dans `docs/public/graph.json`.
+Use `generateGraph` from the plugin's Node entry point. By default, Markdown files are read from `docs` and the JSON is written to `docs/public/graph.json`.
 
 ```ts
 import { generateGraph } from "vitepress-plugin-filegraph/build";
@@ -21,11 +21,11 @@ await generateGraph({
 });
 ```
 
-Le fichier produit contient les nœuds `id`, `label` et `group`, ainsi que les liens `source` et `target`. Les dossiers `_generated`, `_guidelines`, `_templates` et `.obsidian`, ainsi que `index.md` et `graph.md`, sont exclus par défaut. Des patterns supplémentaires peuvent être passés avec `ignore`.
+The generated file contains `id`, `label`, and `group` nodes, as well as `source` and `target` links. The `_generated`, `_guidelines`, `_templates`, and `.obsidian` directories, as well as `index.md` and `graph.md`, are excluded by default. Additional patterns can be passed with `ignore`.
 
-## Configuration VitePress
+## VitePress configuration
 
-Enregistrez le plugin Markdown dans `.vitepress/config.ts` :
+Register the Markdown plugin in `.vitepress/config.ts`:
 
 ```ts
 import { defineConfig } from "vitepress";
@@ -40,13 +40,13 @@ export default defineConfig({
 });
 ```
 
-L’option `graphPath` change le chemin JSON utilisé par défaut par les conteneurs :
+The `graphPath` option changes the default JSON path used by containers:
 
 ```ts
 fileGraphPlugin(md, { graphPath: "/custom-graph.json" });
 ```
 
-Enregistrez ensuite le composant dans `.vitepress/theme/index.ts` et chargez ses styles :
+Then register the component in `.vitepress/theme/index.ts` and load its styles:
 
 ```ts
 import DefaultTheme from "vitepress/theme";
@@ -61,9 +61,9 @@ export default {
 };
 ```
 
-## Utilisation
+## Usage
 
-Placez le JSON généré dans le dossier `public` du site, puis ajoutez le conteneur à une page Markdown :
+Place the generated JSON in the site's `public` directory, then add the container to a Markdown page:
 
 ```md
 :::graph
@@ -73,23 +73,23 @@ fullscreen: true
 :::
 ```
 
-| Propriété    | Type    | Défaut        | Description                               |
-| ------------ | ------- | ------------- | ----------------------------------------- |
-| `src`        | string  | `/graph.json` | Chemin public du fichier JSON généré      |
-| `height`     | number  | `500`         | Hauteur du graphe dans la page, en pixels |
-| `fullscreen` | boolean | `true`        | Affiche ou non le bouton plein écran      |
+| Property     | Type    | Default       | Description                                |
+| ------------ | ------- | ------------- | ------------------------------------------ |
+| `src`        | string  | `/graph.json` | Public path to the generated JSON file     |
+| `height`     | number  | `500`         | Height of the graph in the page, in pixels |
+| `fullscreen` | boolean | `true`        | Whether to display the full-screen button  |
 
-Le composant résout `src` et la navigation des nœuds avec la base VitePress. Il peut aussi recevoir directement des données via sa propriété `data` lorsqu’il est utilisé hors du conteneur Markdown.
+The component resolves `src` and node navigation with the VitePress base. It can also receive data directly through its `data` prop when used outside the Markdown container.
 
-## Démo et validation
+## Demo and validation
 
-La démo regenère son graphe depuis ses pages Markdown à chaque démarrage ou build :
+The demo regenerates its graph from its Markdown pages on every startup or build:
 
 ```sh
 pnpm demo
 ```
 
-Pour vérifier le projet :
+To verify the project:
 
 ```sh
 pnpm test
@@ -99,7 +99,7 @@ pnpm build:lib
 pnpm build
 ```
 
-`pnpm build` construit la démo VitePress puis vérifie les types TypeScript.
+`pnpm build` builds the VitePress demo and then checks TypeScript types.
 
 ## Contributing
 

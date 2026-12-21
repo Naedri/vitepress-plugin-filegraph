@@ -2,7 +2,7 @@ import type MarkdownIt from "markdown-it";
 import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
 
 export interface FileGraphPluginOptions {
-  /** Valeur par défaut de src. Default: "/graph.json" */
+  /** Default value for src. Default: "/graph.json" */
   graphPath?: string;
 }
 
