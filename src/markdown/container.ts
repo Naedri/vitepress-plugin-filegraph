@@ -67,11 +67,7 @@ function renderGraph(lines: string[], defaultSrc: string): string {
     }
 
     currentTheme = undefined;
-    if (
-      !["src", "height", "fullscreen", "lineColor", "fullscreenLabel", "downloadLabel"].includes(
-        key,
-      )
-    ) {
+    if (!["src", "height", "lineColor", "fullscreenLabel", "downloadLabel"].includes(key)) {
       throw new Error(`:::graph unknown property: ${key}`);
     }
     if (key in props) throw new Error(`:::graph duplicate property: ${key}`);
@@ -85,14 +81,9 @@ function renderGraph(lines: string[], defaultSrc: string): string {
 
   const src = props.src ?? defaultSrc;
   const height = Number(props.height ?? 500);
-  const fullscreen = props.fullscreen ?? "true";
-
   if (!src) throw new Error(":::graph property src requires a value");
   if (!Number.isFinite(height) || height <= 0) {
     throw new Error(":::graph property height must be a positive number");
-  }
-  if (fullscreen !== "true" && fullscreen !== "false") {
-    throw new Error(":::graph property fullscreen must be true or false");
   }
 
   const lineColor =
@@ -114,7 +105,7 @@ function renderGraph(lines: string[], defaultSrc: string): string {
       ? ` download-label="${encodeURIComponent(props.downloadLabel)}"`
       : "";
 
-  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}" :fullscreen="${fullscreen}"${lineColor}${lightLineColor}${darkLineColor}${fullscreenLabel}${downloadLabel} />`;
+  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}"${lineColor}${lightLineColor}${darkLineColor}${fullscreenLabel}${downloadLabel} />`;
 }
 
 // markdown-it plugin: :::graph ... ::: block -> <FileGraph />

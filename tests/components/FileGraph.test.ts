@@ -59,7 +59,7 @@ afterEach(() => {
 describe("FileGraph", () => {
   it("uses supplied data without fetching", async () => {
     wrapper = mount(FileGraph, {
-      props: { data, height: 650, fullscreen: false },
+      props: { data, height: 650, fullscreenLabel: "" },
     });
     await flushPromises();
 

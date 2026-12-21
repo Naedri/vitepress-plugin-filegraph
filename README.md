@@ -69,7 +69,6 @@ Place the generated JSON in the site's `public` directory, then add the containe
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
 lineColor: "#666666"
@@ -80,14 +79,13 @@ lineColor: "#4fc3f7"
 :::
 ```
 
-| Property          | Type    | Default          | Description                                                                |
-| ----------------- | ------- | ---------------- | -------------------------------------------------------------------------- |
-| `src`             | string  | `/graph.json`    | Public path to the generated JSON file                                     |
-| `height`          | number  | `500`            | Height of the graph in the page, in pixels                                 |
-| `fullscreen`      | boolean | `true`           | Whether to display the full-screen button                                  |
-| `lineColor`       | string  | theme-aware gray | Color of the links between nodes                                           |
-| `fullscreenLabel` | string  | fullscreen icon  | Full-screen button content as plain text or HTML; an empty string hides it |
-| `downloadLabel`   | string  | download icon    | Download button content as plain text or HTML; an empty string hides it    |
+| Property          | Type   | Default          | Description                                                                |
+| ----------------- | ------ | ---------------- | -------------------------------------------------------------------------- |
+| `src`             | string | `/graph.json`    | Public path to the generated JSON file                                     |
+| `height`          | number | `500`            | Height of the graph in the page, in pixels                                 |
+| `lineColor`       | string | theme-aware gray | Color of the links between nodes                                           |
+| `fullscreenLabel` | string | fullscreen icon  | Full-screen button content as plain text or HTML; an empty string hides it |
+| `downloadLabel`   | string | download icon    | Download button content as plain text or HTML; an empty string hides it    |
 
 Use `light:` and `dark:` blocks with `lineColor` to override the link color for each theme. A theme-specific value takes precedence over `lineColor`; otherwise, the default theme colors are used.
 

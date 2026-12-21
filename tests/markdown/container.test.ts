@@ -11,16 +11,15 @@ const md = (graphPath?: string) => {
 describe("fileGraphPlugin", () => {
   it("renders a FileGraph with the default properties", () => {
     expect(md().render(":::graph\n:::\n")).toContain(
-      '<FileGraph src="/graph.json" :height="500" :fullscreen="true" />',
+      '<FileGraph src="/graph.json" :height="500" />',
     );
   });
 
   it("renders the configured properties", () => {
-    const html = md().render(":::graph\nsrc: /custom.json\nheight: 650\nfullscreen: false\n:::\n");
+    const html = md().render(":::graph\nsrc: /custom.json\nheight: 650\n:::\n");
 
     expect(html).toContain('src="/custom.json"');
     expect(html).toContain(':height="650"');
-    expect(html).toContain(':fullscreen="false"');
   });
 
   it("passes line colors and per-theme overrides", () => {
@@ -66,9 +65,9 @@ describe("fileGraphPlugin", () => {
     );
   });
 
-  it("rejects an invalid fullscreen value", () => {
+  it("rejects the removed fullscreen property", () => {
     expect(() => md().render(":::graph\nfullscreen: yes\n:::\n")).toThrow(
-      /fullscreen must be true or false/,
+      /unknown property: fullscreen/,
     );
   });
 

@@ -13,7 +13,6 @@ const props = withDefaults(
     data?: GraphData;
     src?: string;
     height?: number;
-    fullscreen?: boolean;
     lineColor?: string;
     lightLineColor?: string;
     darkLineColor?: string;
@@ -24,7 +23,6 @@ const props = withDefaults(
   {
     src: "/graph.json",
     height: 500,
-    fullscreen: true,
   },
 );
 
@@ -99,7 +97,7 @@ const sanitizeLabel = (value?: string) =>
 const fullscreenActionLabel = computed(() =>
   isFullscreen.value ? "Exit fullscreen" : "Enter fullscreen",
 );
-const showFullscreenButton = computed(() => props.fullscreen && props.fullscreenLabel !== "");
+const showFullscreenButton = computed(() => props.fullscreenLabel !== "");
 const showDownloadButton = computed(() => props.downloadLabel !== "");
 const useFullscreenIcon = computed(() => props.fullscreenLabel === undefined);
 const useDownloadIcon = computed(() => props.downloadLabel === undefined);

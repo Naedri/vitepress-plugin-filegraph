@@ -26,14 +26,12 @@ with the following tree files:
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 :::
 ```
 
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 :::
 
 ## With text button content
@@ -42,7 +40,6 @@ fullscreen: true
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
 :::
@@ -51,7 +48,6 @@ downloadLabel: "Download JSON"
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
 :::
@@ -64,7 +60,6 @@ Use the appearance switch in the navigation to see the links between nodes chang
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 light:
 lineColor: "#1565c0"
 dark:
@@ -75,7 +70,6 @@ lineColor: "#4fc3f7"
 :::graph
 src: /graph.json
 height: 500
-fullscreen: true
 light:
 lineColor: "#1565c0"
 dark:
