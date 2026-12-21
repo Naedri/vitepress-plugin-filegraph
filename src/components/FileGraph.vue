@@ -31,8 +31,8 @@ const zoomDuration = 400;
 const getDimensions = () => {
   if (isFullscreen.value) {
     return {
-      width: window.innerWidth,
-      height: window.innerHeight,
+      width: container.value?.clientWidth || window.innerWidth,
+      height: container.value?.clientHeight || window.innerHeight,
     };
   }
   return {
@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
       v-show="!isLoading && errorMessage === null"
       ref="container"
       class="graph-container"
-      :style="{ height: isFullscreen ? '100vh' : `${height}px` }"
+      :style="{ height: isFullscreen ? '100dvh' : `${height}px` }"
     />
     <button
       v-if="fullscreen"
@@ -150,8 +150,9 @@ onBeforeUnmount(() => {
 .graph-wrapper.is-fullscreen {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   z-index: 100;
   margin: 0;
   border-radius: 0;
@@ -177,6 +178,7 @@ onBeforeUnmount(() => {
   top: 10px;
   right: 10px;
   z-index: 110;
+  border: 1px solid var(--vp-button-alt-border);
   border-radius: 20px;
   padding: 0 20px;
   line-height: 38px;

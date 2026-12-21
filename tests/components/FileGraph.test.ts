@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import ForceGraph from "force-graph";
+import { withBase } from "vitepress";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FileGraph } from "@/components";
 import type { GraphData } from "@/build";
 
 vi.mock("force-graph", () => ({ default: vi.fn() }));
-vi.mock("vitepress", () => ({ withBase: (path: string) => `/base${path}` }));
+vi.mock("vitepress", () => ({ withBase: vi.fn((path: string) => `/base${path}`) }));
 
 const graphStub = {
   graphData: vi.fn().mockReturnThis(),
@@ -69,6 +70,19 @@ describe("FileGraph", () => {
     expect(graphStub.graphData).toHaveBeenCalledWith(data);
   });
 
+  it("resolves node navigation with the VitePress base", async () => {
+    wrapper = mount(FileGraph, { props: { data } });
+    await flushPromises();
+
+    const location = { href: "" };
+    vi.stubGlobal("location", location);
+    const onNodeClick = graphStub.onNodeClick.mock.calls[0][0];
+    onNodeClick({ id: "guide/advanced" });
+
+    expect(location.href).toBe("/base/guide/advanced");
+    expect(withBase).toHaveBeenCalledWith("/guide/advanced");
+  });
+
   it("shows loading and error states", async () => {
     let resolveFetch!: (response: { ok: boolean; status: number }) => void;
     fetchMock.mockReturnValue(
@@ -101,11 +115,14 @@ describe("FileGraph", () => {
     wrapper = mount(FileGraph, { props: { data } });
     await flushPromises();
     const button = wrapper.find(".fullscreen-btn");
+    const graphElement = wrapper.find(".graph-container").element as HTMLElement;
+    Object.defineProperty(graphElement, "clientWidth", { configurable: true, value: 1024 });
+    Object.defineProperty(graphElement, "clientHeight", { configurable: true, value: 768 });
 
     await button.trigger("click");
     expect(wrapper.find(".graph-wrapper").classes()).toContain("is-fullscreen");
-    expect(graphStub.width).toHaveBeenLastCalledWith(window.innerWidth);
-    expect(graphStub.height).toHaveBeenLastCalledWith(window.innerHeight);
+    expect(graphStub.width).toHaveBeenLastCalledWith(1024);
+    expect(graphStub.height).toHaveBeenLastCalledWith(768);
 
     await button.trigger("click");
     window.dispatchEvent(new Event("resize"));
