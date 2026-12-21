@@ -1,0 +1,45 @@
+{
+  "nodes": [
+    {
+      "id": "api",
+      "label": "api",
+      "group": "api"
+    },
+    {
+      "id": "guide/advanced",
+      "label": "advanced",
+      "group": "guide"
+    },
+    {
+      "id": "guide/getting-started",
+      "label": "getting-started",
+      "group": "guide"
+    }
+  ],
+  "links": [
+    {
+      "source": "api",
+      "target": "guide/getting-started"
+    },
+    {
+      "source": "api",
+      "target": "guide/advanced"
+    },
+    {
+      "source": "guide/advanced",
+      "target": "guide/getting-started"
+    },
+    {
+      "source": "guide/advanced",
+      "target": "api"
+    },
+    {
+      "source": "guide/getting-started",
+      "target": "api"
+    },
+    {
+      "source": "guide/getting-started",
+      "target": "guide/advanced"
+    }
+  ]
+}
