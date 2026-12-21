@@ -26,16 +26,52 @@ function clean(raw: string): string {
 
 function renderGraph(lines: string[], defaultSrc: string): string {
   const props: Record<string, string> = {};
+  const themeProps: Record<"light" | "dark", Record<string, string>> = {
+    light: {},
+    dark: {},
+  };
+  const seenThemes = new Set<"light" | "dark">();
+  let currentTheme: "light" | "dark" | undefined;
+  let themeIndent = 0;
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line) continue;
 
-    const match = line.match(/^(\w+)\s*:\s*(.*)$/);
+    const themeMatch = line.match(/^(light|dark):\s*$/);
+    if (themeMatch) {
+      const theme = themeMatch[1] as "light" | "dark";
+      if (seenThemes.has(theme)) throw new Error(`:::graph duplicate property: ${theme}`);
+      seenThemes.add(theme);
+      currentTheme = theme;
+      themeIndent = rawLine.length - rawLine.trimStart().length;
+      continue;
+    }
+
+    const match = rawLine.match(/^(\s*)(\w+)\s*:\s*(.*)$/);
     if (!match) throw new Error(`:::graph invalid property: ${line}`);
 
-    const [, key, rawValue] = match;
-    if (!["src", "height", "fullscreen", "fullscreenLabel", "downloadLabel"].includes(key)) {
+    const [, indentation, key, rawValue] = match;
+    const indent = indentation.length;
+    if (currentTheme && (indent > themeIndent || (indent === themeIndent && key === "lineColor"))) {
+      if (key !== "lineColor") {
+        throw new Error(`:::graph unknown property: ${currentTheme}.${key}`);
+      }
+      if (key in themeProps[currentTheme]) {
+        throw new Error(`:::graph duplicate property: ${currentTheme}.${key}`);
+      }
+      const value = clean(rawValue);
+      if (!value) throw new Error(`:::graph property ${currentTheme}.${key} requires a value`);
+      themeProps[currentTheme][key] = value;
+      continue;
+    }
+
+    currentTheme = undefined;
+    if (
+      !["src", "height", "fullscreen", "lineColor", "fullscreenLabel", "downloadLabel"].includes(
+        key,
+      )
+    ) {
       throw new Error(`:::graph unknown property: ${key}`);
     }
     if (key in props) throw new Error(`:::graph duplicate property: ${key}`);
@@ -59,6 +95,16 @@ function renderGraph(lines: string[], defaultSrc: string): string {
     throw new Error(":::graph property fullscreen must be true or false");
   }
 
+  const lineColor =
+    props.lineColor !== undefined ? ` line-color="${escapeAttribute(props.lineColor)}"` : "";
+  const lightLineColor =
+    themeProps.light.lineColor !== undefined
+      ? ` light-line-color="${escapeAttribute(themeProps.light.lineColor)}"`
+      : "";
+  const darkLineColor =
+    themeProps.dark.lineColor !== undefined
+      ? ` dark-line-color="${escapeAttribute(themeProps.dark.lineColor)}"`
+      : "";
   const fullscreenLabel =
     props.fullscreenLabel !== undefined
       ? ` fullscreen-label="${encodeURIComponent(props.fullscreenLabel)}"`
@@ -68,7 +114,7 @@ function renderGraph(lines: string[], defaultSrc: string): string {
       ? ` download-label="${encodeURIComponent(props.downloadLabel)}"`
       : "";
 
-  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}" :fullscreen="${fullscreen}"${fullscreenLabel}${downloadLabel} />`;
+  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}" :fullscreen="${fullscreen}"${lineColor}${lightLineColor}${darkLineColor}${fullscreenLabel}${downloadLabel} />`;
 }
 
 // markdown-it plugin: :::graph ... ::: block -> <FileGraph />

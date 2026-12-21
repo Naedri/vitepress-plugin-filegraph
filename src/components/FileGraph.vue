@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { withBase } from "vitepress";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useData, withBase } from "vitepress";
 import type ForceGraph from "force-graph";
+import type { NodeObject } from "force-graph";
 import type { GraphData } from "@/build";
 import { DownloadIcon, FullscreenIcon } from "@/components/icons";
 
@@ -11,6 +12,9 @@ const props = withDefaults(
     src?: string;
     height?: number;
     fullscreen?: boolean;
+    lineColor?: string;
+    lightLineColor?: string;
+    darkLineColor?: string;
     // Percent-encoded button content; undefined = default icon, empty string hides the button
     fullscreenLabel?: string;
     downloadLabel?: string;
@@ -31,6 +35,28 @@ const errorMessage = ref<string | null>(null);
 let graphInstance: GraphInstance | undefined;
 let disposed = false;
 const zoomDuration = 400;
+const lightNodeColors = ["#1f78b4", "#33a02c", "#e31a1c", "#ff7f00", "#6a3d9a", "#b15928"];
+const darkNodeColors = ["#8ecae6", "#90be6d", "#f94144", "#f9c74f", "#c77dff", "#f9844a"];
+const lightLinkColor = "#999999";
+const darkLinkColor = "#8b949e";
+const { isDark } = useData();
+let groups: string[] = [];
+
+const nodeColor = (node: NodeObject) => {
+  const group = (node as NodeObject & { group?: string }).group ?? String(node.id ?? "");
+  const index = Math.max(0, groups.indexOf(group));
+  const colors = isDark.value ? darkNodeColors : lightNodeColors;
+  return colors[index % colors.length];
+};
+
+const resolvedLinkColor = computed(() => {
+  const themeColor = isDark.value ? props.darkLineColor : props.lightLineColor;
+  return themeColor || props.lineColor || (isDark.value ? darkLinkColor : lightLinkColor);
+});
+
+const applyTheme = () => {
+  graphInstance?.nodeColor(nodeColor).linkColor(resolvedLinkColor.value);
+};
 
 const fullscreenLabel = computed(() =>
   props.fullscreenLabel ? decodeURIComponent(props.fullscreenLabel) : "",
@@ -99,6 +125,7 @@ onMounted(async () => {
     }
     if (disposed || !container.value) return;
 
+    groups = [...new Set(data.nodes.map((node) => node.group))];
     const { default: ForceGraph } = await import("force-graph");
     if (disposed || !container.value) return;
 
@@ -112,6 +139,8 @@ onMounted(async () => {
       .nodeId("id")
       .nodeLabel("label")
       .nodeAutoColorBy("group")
+      .nodeColor(nodeColor)
+      .linkColor(resolvedLinkColor.value)
       .linkDirectionalParticles(1)
       .cooldownTicks(40)
       .onNodeClick((node) => {
@@ -127,6 +156,8 @@ onMounted(async () => {
     showError(error);
   }
 });
+
+watch([isDark, resolvedLinkColor], applyTheme);
 
 onBeforeUnmount(() => {
   disposed = true;

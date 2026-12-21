@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import ForceGraph from "force-graph";
-import { withBase } from "vitepress";
+import { ref } from "vue";
+import { useData, withBase } from "vitepress";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FileGraph } from "@/components";
 import type { GraphData } from "@/build";
 
 vi.mock("force-graph", () => ({ default: vi.fn() }));
-vi.mock("vitepress", () => ({ withBase: vi.fn((path: string) => `/base${path}`) }));
+vi.mock("vitepress", () => ({
+  useData: vi.fn(),
+  withBase: vi.fn((path: string) => `/base${path}`),
+}));
 
 const graphStub = {
   graphData: vi.fn().mockReturnThis(),
@@ -16,6 +20,8 @@ const graphStub = {
   nodeId: vi.fn().mockReturnThis(),
   nodeLabel: vi.fn().mockReturnThis(),
   nodeAutoColorBy: vi.fn().mockReturnThis(),
+  nodeColor: vi.fn().mockReturnThis(),
+  linkColor: vi.fn().mockReturnThis(),
   linkDirectionalParticles: vi.fn().mockReturnThis(),
   cooldownTicks: vi.fn().mockReturnThis(),
   onNodeClick: vi.fn().mockReturnThis(),
@@ -29,10 +35,13 @@ const data: GraphData = {
   links: [],
 };
 const fetchMock = vi.fn();
+const isDark = ref(false);
 let wrapper: VueWrapper | undefined;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  isDark.value = false;
+  vi.mocked(useData).mockReturnValue({ isDark } as unknown as ReturnType<typeof useData>);
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   vi.mocked(ForceGraph).mockImplementation(
@@ -59,6 +68,47 @@ describe("FileGraph", () => {
     expect(graphStub.height).toHaveBeenCalledWith(650);
     expect(wrapper.find(".fullscreen-btn").exists()).toBe(false);
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
+  });
+
+  it("updates graph colors when the VitePress theme changes", async () => {
+    wrapper = mount(FileGraph, { props: { data } });
+    await flushPromises();
+
+    const lightNodeColor = graphStub.nodeColor.mock.calls[0][0] as (
+      node: (typeof data.nodes)[number],
+    ) => string;
+    const lightColor = lightNodeColor(data.nodes[0]);
+
+    isDark.value = true;
+    await flushPromises();
+
+    const darkNodeColor = graphStub.nodeColor.mock.calls.at(-1)?.[0] as (
+      node: (typeof data.nodes)[number],
+    ) => string;
+    expect(darkNodeColor(data.nodes[0])).not.toBe(lightColor);
+    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#8b949e");
+  });
+
+  it("uses a custom link color in both themes", async () => {
+    wrapper = mount(FileGraph, { props: { data, lineColor: "#123456" } });
+    await flushPromises();
+
+    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#123456");
+    isDark.value = true;
+    await flushPromises();
+    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#123456");
+  });
+
+  it("uses theme-specific link color overrides", async () => {
+    wrapper = mount(FileGraph, {
+      props: { data, lineColor: "#111111", lightLineColor: "#222222", darkLineColor: "#333333" },
+    });
+    await flushPromises();
+
+    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#222222");
+    isDark.value = true;
+    await flushPromises();
+    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#333333");
   });
 
   it("loads a JSON source with the VitePress base", async () => {

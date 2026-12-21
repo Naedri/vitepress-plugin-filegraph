@@ -23,6 +23,16 @@ describe("fileGraphPlugin", () => {
     expect(html).toContain(':fullscreen="false"');
   });
 
+  it("passes line colors and per-theme overrides", () => {
+    const html = md().render(
+      ':::graph\nlineColor: "#111111"\nlight:\nlineColor: "#222222"\ndark:\n  lineColor: "#333333"\n:::\n',
+    );
+
+    expect(html).toContain('line-color="#111111"');
+    expect(html).toContain('light-line-color="#222222"');
+    expect(html).toContain('dark-line-color="#333333"');
+  });
+
   it("passes custom button labels", () => {
     const html = md().render(
       ':::graph\nfullscreenLabel: "<strong>Full</strong>"\ndownloadLabel: "Download JSON"\n:::\n',
