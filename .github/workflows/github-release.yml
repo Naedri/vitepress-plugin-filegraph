@@ -1,0 +1,64 @@
+# Step 2/2 of an npm release: run manually once the version has been
+# approved on npm (npm stage approve). Verifies the version is actually
+# published, then creates the matching Git tag and GitHub release.
+name: GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published npm version (e.g. 1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  github-release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Verify npm publication
+        run: |
+          PUBLISHED_VERSION=$(npm view "vitepress-plugin-filegraph@$VERSION" version 2>/dev/null || true)
+
+          if [ "$PUBLISHED_VERSION" != "$VERSION" ]; then
+            echo "::error::Version $VERSION is not published on npm."
+            exit 1
+          fi
+
+          echo "Verified npm version: $PUBLISHED_VERSION"
+
+      - name: Create GitHub tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$VERSION"
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "$TAG"
+          fi
+
+          gh release create "$TAG" \
+            --verify-tag \
+            --title "$TAG" \
+            --generate-notes \
+            --latest

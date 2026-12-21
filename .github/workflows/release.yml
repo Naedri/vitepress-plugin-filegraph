@@ -1,0 +1,99 @@
+# Step 1/2 of an npm release: verifies the version on main, runs tests,
+# then stages the publish on npm (npm stage publish). Creates neither a
+# tag nor a GitHub release, and publishes nothing until the maintainer
+# approves the stage with 2FA (npm stage approve <stage-id>).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (e.g. 1.0.0)"
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  verify:
+    name: Verify version and run tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Check branch, version and tag
+        run: |
+          if [ "$GITHUB_REF" != 'refs/heads/main' ]; then
+            echo "::error::Release must run from main."
+            exit 1
+          fi
+
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+
+          if [ "$VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "::error::package.json is at $PACKAGE_VERSION, not $VERSION."
+            exit 1
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::Tag v$VERSION already exists."
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm run test
+      - run: pnpm run build:lib
+
+  publish-npm:
+    name: Stage package on npm
+    needs: verify
+    runs-on: ubuntu-latest
+
+    environment: npm
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - name: Install npm CLI
+        run: npm install --global npm@^11.15.0
+
+      - name: Check npm version
+        run: npm --version
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build package
+        run: pnpm run build:lib
+
+      - name: Stage package on npm
+        run: npm stage publish --access public

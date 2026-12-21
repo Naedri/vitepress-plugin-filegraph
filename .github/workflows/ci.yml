@@ -1,0 +1,25 @@
+# CI: lint, format check, tests and build on every push/PR to main.
+# Publishes nothing, touches neither npm nor GitHub Releases.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm run test
+      - run: pnpm run build:lib
+      - run: pnpm run build

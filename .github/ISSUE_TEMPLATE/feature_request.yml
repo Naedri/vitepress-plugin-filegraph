@@ -1,0 +1,18 @@
+name: "Feature request"
+description: Suggest a feature for vitepress-plugin-filegraph.
+type: feature
+body:
+  - type: textarea
+    attributes:
+      label: Describe the feature
+      description: |
+        What you would like to see, and why. Examples from other projects or
+        sample Markdown file trees help a lot.
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues before opening this one.
+          required: true
