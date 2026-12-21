@@ -70,16 +70,20 @@ Place the generated JSON in the site's `public` directory, then add the containe
 src: /graph.json
 height: 500
 fullscreen: true
+fullscreenLabel: "Full screen"
+downloadLabel: "Download JSON"
 :::
 ```
 
-| Property     | Type    | Default       | Description                                |
-| ------------ | ------- | ------------- | ------------------------------------------ |
-| `src`        | string  | `/graph.json` | Public path to the generated JSON file     |
-| `height`     | number  | `500`         | Height of the graph in the page, in pixels |
-| `fullscreen` | boolean | `true`        | Whether to display the full-screen button  |
+| Property          | Type    | Default         | Description                                                                |
+| ----------------- | ------- | --------------- | -------------------------------------------------------------------------- |
+| `src`             | string  | `/graph.json`   | Public path to the generated JSON file                                     |
+| `height`          | number  | `500`           | Height of the graph in the page, in pixels                                 |
+| `fullscreen`      | boolean | `true`          | Whether to display the full-screen button                                  |
+| `fullscreenLabel` | string  | fullscreen icon | Full-screen button content as plain text or HTML; an empty string hides it |
+| `downloadLabel`   | string  | download icon   | Download button content as plain text or HTML; an empty string hides it    |
 
-The component resolves `src` and node navigation with the VitePress base. It can also receive data directly through its `data` prop when used outside the Markdown container.
+The download button saves the file referenced by `src`. The component resolves `src` and node navigation with the VitePress base. It can also receive data directly through its `data` prop when used outside the Markdown container.
 
 ## Demo and validation
 

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
 import type ForceGraph from "force-graph";
 import type { GraphData } from "@/build";
+import { DownloadIcon, FullscreenIcon } from "@/components/icons";
 
 const props = withDefaults(
   defineProps<{
@@ -10,6 +11,9 @@ const props = withDefaults(
     src?: string;
     height?: number;
     fullscreen?: boolean;
+    // Percent-encoded button content; undefined = default icon, empty string hides the button
+    fullscreenLabel?: string;
+    downloadLabel?: string;
   }>(),
   {
     src: "/graph.json",
@@ -27,6 +31,17 @@ const errorMessage = ref<string | null>(null);
 let graphInstance: GraphInstance | undefined;
 let disposed = false;
 const zoomDuration = 400;
+
+const fullscreenLabel = computed(() =>
+  props.fullscreenLabel ? decodeURIComponent(props.fullscreenLabel) : "",
+);
+const downloadLabel = computed(() =>
+  props.downloadLabel ? decodeURIComponent(props.downloadLabel) : "",
+);
+const showFullscreenButton = computed(() => props.fullscreen && props.fullscreenLabel !== "");
+const showDownloadButton = computed(() => props.downloadLabel !== "");
+const useFullscreenIcon = computed(() => props.fullscreenLabel === undefined);
+const useDownloadIcon = computed(() => props.downloadLabel === undefined);
 
 const getDimensions = () => {
   if (isFullscreen.value) {
@@ -56,6 +71,15 @@ const toggleFullscreen = async () => {
   isFullscreen.value = !isFullscreen.value;
   await nextTick();
   handleResize();
+};
+
+const download = () => {
+  const link = document.createElement("a");
+  link.href = withBase(props.src);
+  link.download = props.src.split("/").pop() || "graph.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 };
 
 const showError = (error: unknown) => {
@@ -123,16 +147,32 @@ onBeforeUnmount(() => {
       class="graph-container"
       :style="{ height: isFullscreen ? '100dvh' : `${height}px` }"
     />
-    <button
-      v-if="fullscreen"
-      class="fullscreen-btn alt"
-      :class="{ active: isFullscreen }"
-      type="button"
-      :aria-pressed="isFullscreen"
-      @click="toggleFullscreen"
-    >
-      {{ isFullscreen ? "Exit" : "Full Screen" }}
-    </button>
+    <div v-if="showFullscreenButton || showDownloadButton" class="graph-controls">
+      <button
+        v-if="showFullscreenButton"
+        class="graph-btn fullscreen-btn"
+        :class="{ active: isFullscreen }"
+        type="button"
+        :aria-label="
+          useFullscreenIcon ? (isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen') : undefined
+        "
+        :aria-pressed="isFullscreen"
+        @click="toggleFullscreen"
+      >
+        <FullscreenIcon v-if="useFullscreenIcon" />
+        <span v-else v-html="fullscreenLabel" />
+      </button>
+      <button
+        v-if="showDownloadButton"
+        class="graph-btn download-btn"
+        type="button"
+        :aria-label="useDownloadIcon ? 'Download graph JSON' : undefined"
+        @click="download"
+      >
+        <DownloadIcon v-if="useDownloadIcon" />
+        <span v-else v-html="downloadLabel" />
+      </button>
+    </div>
   </div>
 </template>
 
@@ -173,14 +213,24 @@ onBeforeUnmount(() => {
   color: var(--vp-c-danger-1, #d44);
 }
 
-.fullscreen-btn {
+.graph-controls {
   position: absolute;
   top: 10px;
   right: 10px;
   z-index: 110;
+  display: flex;
+  gap: 8px;
+}
+
+.graph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 38px;
   border: 1px solid var(--vp-button-alt-border);
   border-radius: 20px;
-  padding: 0 20px;
+  padding: 0 12px;
   line-height: 38px;
   font-size: 14px;
   color: var(--vp-button-alt-text);
@@ -193,6 +243,11 @@ onBeforeUnmount(() => {
     color: var(--vp-button-alt-hover-text);
     background-color: var(--vp-button-alt-hover-bg);
   }
+}
+
+.graph-btn :deep(svg) {
+  flex-shrink: 0;
+  margin: 2px;
 }
 
 .graph-wrapper.is-fullscreen .fullscreen-btn {

@@ -35,13 +35,15 @@ function renderGraph(lines: string[], defaultSrc: string): string {
     if (!match) throw new Error(`:::graph invalid property: ${line}`);
 
     const [, key, rawValue] = match;
-    if (!["src", "height", "fullscreen"].includes(key)) {
+    if (!["src", "height", "fullscreen", "fullscreenLabel", "downloadLabel"].includes(key)) {
       throw new Error(`:::graph unknown property: ${key}`);
     }
     if (key in props) throw new Error(`:::graph duplicate property: ${key}`);
 
     const value = clean(rawValue);
-    if (!value) throw new Error(`:::graph property ${key} requires a value`);
+    if (!value && !["fullscreenLabel", "downloadLabel"].includes(key)) {
+      throw new Error(`:::graph property ${key} requires a value`);
+    }
     props[key] = value;
   }
 
@@ -57,7 +59,16 @@ function renderGraph(lines: string[], defaultSrc: string): string {
     throw new Error(":::graph property fullscreen must be true or false");
   }
 
-  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}" :fullscreen="${fullscreen}" />`;
+  const fullscreenLabel =
+    props.fullscreenLabel !== undefined
+      ? ` fullscreen-label="${encodeURIComponent(props.fullscreenLabel)}"`
+      : "";
+  const downloadLabel =
+    props.downloadLabel !== undefined
+      ? ` download-label="${encodeURIComponent(props.downloadLabel)}"`
+      : "";
+
+  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}" :fullscreen="${fullscreen}"${fullscreenLabel}${downloadLabel} />`;
 }
 
 // markdown-it plugin: :::graph ... ::: block -> <FileGraph />

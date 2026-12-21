@@ -23,6 +23,22 @@ describe("fileGraphPlugin", () => {
     expect(html).toContain(':fullscreen="false"');
   });
 
+  it("passes custom button labels", () => {
+    const html = md().render(
+      ':::graph\nfullscreenLabel: "<strong>Full</strong>"\ndownloadLabel: "Download JSON"\n:::\n',
+    );
+
+    expect(html).toContain(`fullscreen-label="${encodeURIComponent("<strong>Full</strong>")}"`);
+    expect(html).toContain(`download-label="${encodeURIComponent("Download JSON")}"`);
+  });
+
+  it("allows empty labels to hide buttons", () => {
+    const html = md().render(':::graph\nfullscreenLabel: ""\ndownloadLabel: ""\n:::\n');
+
+    expect(html).toContain('fullscreen-label=""');
+    expect(html).toContain('download-label=""');
+  });
+
   it("uses graphPath as the default source", () => {
     expect(md("/default.json").render(":::graph\n:::\n")).toContain('src="/default.json"');
   });

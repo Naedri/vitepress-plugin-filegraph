@@ -70,6 +70,61 @@ describe("FileGraph", () => {
     expect(graphStub.graphData).toHaveBeenCalledWith(data);
   });
 
+  it("shows icon buttons with accessible names by default", async () => {
+    wrapper = mount(FileGraph, { props: { data } });
+    await flushPromises();
+
+    const fullscreen = wrapper.find(".fullscreen-btn");
+    const download = wrapper.find(".download-btn");
+    expect(fullscreen.find("svg").exists()).toBe(true);
+    expect(fullscreen.attributes("aria-label")).toBe("Enter fullscreen");
+    expect(download.find("svg").exists()).toBe(true);
+    expect(download.attributes("aria-label")).toBe("Download graph JSON");
+  });
+
+  it("supports custom text and HTML button labels", async () => {
+    wrapper = mount(FileGraph, {
+      props: {
+        data,
+        fullscreenLabel: encodeURIComponent("<strong>Full</strong> screen"),
+        downloadLabel: encodeURIComponent("Download JSON"),
+      },
+    });
+    await flushPromises();
+
+    expect(wrapper.find(".fullscreen-btn strong").text()).toBe("Full");
+    expect(wrapper.find(".fullscreen-btn svg").exists()).toBe(false);
+    expect(wrapper.find(".download-btn").text()).toBe("Download JSON");
+    expect(wrapper.find(".download-btn svg").exists()).toBe(false);
+  });
+
+  it("hides buttons when their labels are empty", async () => {
+    wrapper = mount(FileGraph, {
+      props: { data, fullscreenLabel: "", downloadLabel: "" },
+    });
+    await flushPromises();
+
+    expect(wrapper.find(".fullscreen-btn").exists()).toBe(false);
+    expect(wrapper.find(".download-btn").exists()).toBe(false);
+  });
+
+  it("downloads the graph source", async () => {
+    wrapper = mount(FileGraph, { props: { data, src: "/custom.json" } });
+    await flushPromises();
+    const appendChild = vi.spyOn(document.body, "appendChild");
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    await wrapper.find(".download-btn").trigger("click");
+
+    const anchor = appendChild.mock.calls[0][0] as HTMLAnchorElement;
+    expect(click).toHaveBeenCalledOnce();
+    expect(anchor.getAttribute("href")).toBe("/base/custom.json");
+    expect(anchor.download).toBe("custom.json");
+    expect(document.querySelector("a")).toBeNull();
+    appendChild.mockRestore();
+    click.mockRestore();
+  });
+
   it("resolves node navigation with the VitePress base", async () => {
     wrapper = mount(FileGraph, { props: { data } });
     await flushPromises();
