@@ -72,7 +72,7 @@ const applyGraphStyle = () => {
   if (!instance) return;
   instance
     .nodeColor(nodeColor)
-    .linkColor(resolvedLinkColor.value)
+    .linkColor(() => resolvedLinkColor.value)
     .linkDirectionalParticles(prefersReducedMotion.value ? 0 : 1);
   if (prefersReducedMotion.value) instance.zoomToFit(0, 40);
 };
@@ -201,7 +201,7 @@ onMounted(async () => {
       .nodeId("id")
       .nodeLabel("label")
       .nodeColor(nodeColor)
-      .linkColor(resolvedLinkColor.value)
+      .linkColor(() => resolvedLinkColor.value)
       .linkDirectionalParticles(prefersReducedMotion.value ? 0 : 1)
       .cooldownTicks(40)
       .onNodeClick((node) => navigateToNode(node.id));

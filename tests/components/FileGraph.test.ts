@@ -38,6 +38,12 @@ const fetchMock = vi.fn();
 const isDark = ref(false);
 let wrapper: VueWrapper | undefined;
 
+const currentLinkColor = () => {
+  const accessor = graphStub.linkColor.mock.calls.at(-1)?.[0];
+  expect(accessor).toBeTypeOf("function");
+  return (accessor as () => string)();
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   isDark.value = false;
@@ -67,7 +73,7 @@ describe("FileGraph", () => {
     expect(ForceGraph).toHaveBeenCalledOnce();
     expect(graphStub.graphData).toHaveBeenCalledWith(data);
     expect(graphStub.height).toHaveBeenCalledWith(650);
-    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#666666");
+    expect(currentLinkColor()).toBe("#666666");
     expect(wrapper.find(".fullscreen-btn").exists()).toBe(false);
     expect(wrapper.find(".graph-wrapper").attributes("aria-busy")).toBe("false");
   });
@@ -99,17 +105,17 @@ describe("FileGraph", () => {
       node: (typeof data.nodes)[number],
     ) => string;
     expect(darkNodeColor(data.nodes[0])).not.toBe(lightColor);
-    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#8b949e");
+    expect(currentLinkColor()).toBe("#8b949e");
   });
 
   it("uses a custom link color in both themes", async () => {
     wrapper = mount(FileGraph, { props: { data, lineColor: "#123456" } });
     await flushPromises();
 
-    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#123456");
+    expect(currentLinkColor()).toBe("#123456");
     isDark.value = true;
     await flushPromises();
-    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#123456");
+    expect(currentLinkColor()).toBe("#123456");
   });
 
   it("uses theme-specific link color overrides", async () => {
@@ -118,10 +124,10 @@ describe("FileGraph", () => {
     });
     await flushPromises();
 
-    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#222222");
+    expect(currentLinkColor()).toBe("#222222");
     isDark.value = true;
     await flushPromises();
-    expect(graphStub.linkColor).toHaveBeenLastCalledWith("#333333");
+    expect(currentLinkColor()).toBe("#333333");
   });
 
   it("disables graph motion when reduced motion is requested", async () => {
