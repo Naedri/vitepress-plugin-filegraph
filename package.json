@@ -1,0 +1,88 @@
+{
+  "name": "vitepress-plugin-filegraph",
+  "version": "0.1.0",
+  "description": "Generate and display a file dependency graph in VitePress via a :::graph Markdown container",
+  "homepage": "https://github.com/Naedri/vitepress-plugin-filegraph#readme",
+  "bugs": {
+    "url": "https://github.com/Naedri/vitepress-plugin-filegraph/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Naedri/vitepress-plugin-filegraph.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/components/FileGraph.vue.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./markdown": {
+      "types": "./dist/markdown/index.d.ts",
+      "import": "./dist/markdown.js"
+    },
+    "./build": {
+      "types": "./dist/build/index.d.ts",
+      "import": "./dist/build.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "scripts": {
+    "demo": "vitepress dev demo",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint . --fix",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "test": "vitest run",
+    "build": "vitepress build demo && tsc -p tsconfig.json --noEmit",
+    "build:lib": "vite build",
+    "prepublishOnly": "pnpm run build:lib && pnpm run test",
+    "prepare": "simple-git-hooks"
+  },
+  "dependencies": {
+    "fast-glob": "^3.3.3",
+    "force-graph": "^1.49.0"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/language-core": "^3.4.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.3.0",
+    "lint-staged": "^15.5.2",
+    "markdown-it": "^14.3.4",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "simple-git-hooks": "^2.14.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-dts": "^5.1.2",
+    "vitepress": "^1.6.4",
+    "vitest": "^3.2.7",
+    "vue": "^3.5.47"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec lint-staged",
+    "pre-push": "pnpm run format:check && pnpm run lint"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,vue}": [
+      "oxfmt --write",
+      "oxlint --fix"
+    ],
+    "*.{md,json,css,html}": [
+      "oxfmt --write"
+    ]
+  },
+  "packageManager": "pnpm@12.11.2"
+}

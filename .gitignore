@@ -1,0 +1,15 @@
+node_modules
+dist
+demo/.vitepress/dist
+demo/.vitepress/cache
+.DS_Store
+*.log
+
+# Dev plans (local only)
+PLAN.md
+plan/
+
+# Local environment files (API keys)
+.env
+.env.*
+!.env.example
