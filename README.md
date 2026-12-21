@@ -73,8 +73,10 @@ fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
 lineColor: "#666666"
 light:
+nodeColors: ["#1f78b4", "#33a02c"]
 lineColor: "#1565c0"
 dark:
+nodeColors: ["#8ecae6", "#90be6d"]
 lineColor: "#4fc3f7"
 :::
 ```
@@ -87,7 +89,9 @@ lineColor: "#4fc3f7"
 | `fullscreenLabel` | string | fullscreen icon  | Full-screen button content as plain text or HTML; an empty string hides it |
 | `downloadLabel`   | string | download icon    | Download button content as plain text or HTML; an empty string hides it    |
 
-Use `light:` and `dark:` blocks with `lineColor` to override the link color for each theme. A theme-specific value takes precedence over `lineColor`; otherwise, the default theme colors are used.
+Use `nodeColors` and `lineColor` inside `light:` and `dark:` blocks to override each theme. `lineColors` is accepted as an alias for `lineColor`. A theme-specific value takes precedence over the global `lineColor`; otherwise, the default theme colors are used.
+
+`nodeColors` palettes are non-empty JSON arrays of color strings. Colors are assigned to node groups cyclically.
 
 Button labels support sanitized HTML. The graph includes a pages list, fullscreen mode, reduced-motion support, and a download button; it can also receive data directly through its `data` prop.
 

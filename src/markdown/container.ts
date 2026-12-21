@@ -1,6 +1,8 @@
 import type MarkdownIt from "markdown-it";
 import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
 
+const themePropertyKeys = new Set(["lineColor", "lineColors", "nodeColors"]);
+
 export interface FileGraphPluginOptions {
   /** Default value for src. Default: "/graph.json" */
   graphPath?: string;
@@ -22,6 +24,28 @@ function clean(raw: string): string {
     return value.slice(1, -1);
   }
   return value;
+}
+
+function parseColorArray(raw: string, key: string): string[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    throw new Error(`:::graph property ${key} must be a non-empty JSON array of color strings`);
+  }
+  if (
+    !Array.isArray(value) ||
+    value.length === 0 ||
+    value.some((color) => typeof color !== "string" || !color.trim())
+  ) {
+    throw new Error(`:::graph property ${key} must be a non-empty JSON array of color strings`);
+  }
+  return value;
+}
+
+function colorArrayAttribute(raw: string | undefined, key: string, attribute: string): string {
+  if (raw === undefined) return "";
+  return ` :${attribute}="${escapeAttribute(JSON.stringify(parseColorArray(raw, key)))}"`;
 }
 
 function renderGraph(lines: string[], defaultSrc: string): string {
@@ -53,16 +77,20 @@ function renderGraph(lines: string[], defaultSrc: string): string {
 
     const [, indentation, key, rawValue] = match;
     const indent = indentation.length;
-    if (currentTheme && (indent > themeIndent || (indent === themeIndent && key === "lineColor"))) {
-      if (key !== "lineColor") {
+    if (
+      currentTheme &&
+      (indent > themeIndent || (indent === themeIndent && themePropertyKeys.has(key)))
+    ) {
+      if (!themePropertyKeys.has(key)) {
         throw new Error(`:::graph unknown property: ${currentTheme}.${key}`);
       }
-      if (key in themeProps[currentTheme]) {
-        throw new Error(`:::graph duplicate property: ${currentTheme}.${key}`);
+      const property = key === "lineColors" ? "lineColor" : key;
+      if (property in themeProps[currentTheme]) {
+        throw new Error(`:::graph duplicate property: ${currentTheme}.${property}`);
       }
       const value = clean(rawValue);
-      if (!value) throw new Error(`:::graph property ${currentTheme}.${key} requires a value`);
-      themeProps[currentTheme][key] = value;
+      if (!value) throw new Error(`:::graph property ${currentTheme}.${property} requires a value`);
+      themeProps[currentTheme][property] = value;
       continue;
     }
 
@@ -96,6 +124,16 @@ function renderGraph(lines: string[], defaultSrc: string): string {
     themeProps.dark.lineColor !== undefined
       ? ` dark-line-color="${escapeAttribute(themeProps.dark.lineColor)}"`
       : "";
+  const lightNodeColors = colorArrayAttribute(
+    themeProps.light.nodeColors,
+    "light.nodeColors",
+    "light-node-colors",
+  );
+  const darkNodeColors = colorArrayAttribute(
+    themeProps.dark.nodeColors,
+    "dark.nodeColors",
+    "dark-node-colors",
+  );
   const fullscreenLabel =
     props.fullscreenLabel !== undefined
       ? ` fullscreen-label="${encodeURIComponent(props.fullscreenLabel)}"`
@@ -105,7 +143,7 @@ function renderGraph(lines: string[], defaultSrc: string): string {
       ? ` download-label="${encodeURIComponent(props.downloadLabel)}"`
       : "";
 
-  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}"${lineColor}${lightLineColor}${darkLineColor}${fullscreenLabel}${downloadLabel} />`;
+  return `<FileGraph src="${escapeAttribute(src)}" :height="${height}"${lineColor}${lightLineColor}${darkLineColor}${lightNodeColors}${darkNodeColors}${fullscreenLabel}${downloadLabel} />`;
 }
 
 // markdown-it plugin: :::graph ... ::: block -> <FileGraph />

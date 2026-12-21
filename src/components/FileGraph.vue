@@ -5,6 +5,7 @@ import { useData, withBase } from "vitepress";
 import type ForceGraph from "force-graph";
 import type { NodeObject } from "force-graph";
 import type { GraphData, GraphNode } from "@/build";
+import { defaultGraphConfig } from "@/config";
 import { DownloadIcon, FullscreenIcon } from "@/components/icons";
 import { useGraphFullscreen } from "@/composables/useGraphFullscreen";
 
@@ -16,6 +17,8 @@ const props = withDefaults(
     lineColor?: string;
     lightLineColor?: string;
     darkLineColor?: string;
+    lightNodeColors?: string[];
+    darkNodeColors?: string[];
     // Percent-encoded button content; undefined = default icon, empty string hides the button
     fullscreenLabel?: string;
     downloadLabel?: string;
@@ -23,6 +26,8 @@ const props = withDefaults(
   {
     src: "/graph.json",
     height: 500,
+    lightNodeColors: () => defaultGraphConfig.lightNodeColors,
+    darkNodeColors: () => defaultGraphConfig.darkNodeColors,
   },
 );
 
@@ -48,23 +53,23 @@ let fetchController: AbortController | undefined;
 let resizeObserver: ResizeObserver | undefined;
 let resizeTimeout: ReturnType<typeof setTimeout> | undefined;
 let motionQuery: MediaQueryList | undefined;
-const lightNodeColors = ["#1f78b4", "#33a02c", "#e31a1c", "#9a4d00", "#6a3d9a", "#b15928"];
-const darkNodeColors = ["#8ecae6", "#90be6d", "#f94144", "#f9c74f", "#c77dff", "#f9844a"];
-const lightLinkColor = "#666666";
-const darkLinkColor = "#8b949e";
 const { isDark } = useData();
 let groups: string[] = [];
 
 const nodeColor = (node: NodeObject) => {
   const group = (node as NodeObject & { group?: string }).group ?? String(node.id ?? "");
   const index = Math.max(0, groups.indexOf(group));
-  const colors = isDark.value ? darkNodeColors : lightNodeColors;
+  const colors = isDark.value ? props.darkNodeColors : props.lightNodeColors;
   return colors[index % colors.length];
 };
 
 const resolvedLinkColor = computed(() => {
   const themeColor = isDark.value ? props.darkLineColor : props.lightLineColor;
-  return themeColor || props.lineColor || (isDark.value ? darkLinkColor : lightLinkColor);
+  return (
+    themeColor ||
+    props.lineColor ||
+    (isDark.value ? defaultGraphConfig.darkLinkColor : defaultGraphConfig.lightLinkColor)
+  );
 });
 
 const applyGraphStyle = () => {

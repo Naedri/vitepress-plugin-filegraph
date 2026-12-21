@@ -20,18 +20,30 @@ with the following tree files:
     └── graph.json
 ```
 
-## With default button content
+## With default values
 
 ```md
 :::graph
 src: /graph.json
-height: 500
 :::
 ```
 
 :::graph
 src: /graph.json
-height: 500
+:::
+
+## With specific height
+
+```md
+:::graph
+src: /graph.json
+height: 300
+:::
+```
+
+:::graph
+src: /graph.json
+height: 300
 :::
 
 ## With text button content
@@ -39,7 +51,6 @@ height: 500
 ```md
 :::graph
 src: /graph.json
-height: 500
 fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
 :::
@@ -47,7 +58,6 @@ downloadLabel: "Download JSON"
 
 :::graph
 src: /graph.json
-height: 500
 fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
 :::
@@ -59,7 +69,6 @@ Use the appearance switch in the navigation to see the links between nodes chang
 ```md
 :::graph
 src: /graph.json
-height: 500
 light:
 lineColor: "#1565c0"
 dark:
@@ -69,9 +78,30 @@ lineColor: "#4fc3f7"
 
 :::graph
 src: /graph.json
-height: 500
 light:
 lineColor: "#1565c0"
 dark:
 lineColor: "#4fc3f7"
+:::
+
+## With custom node colors
+
+Override the default node palettes with `nodeColors` inside the `light:` and `dark:` blocks. Each array supplies colors to node groups in order.
+
+```md
+:::graph
+src: /graph.json
+light:
+nodeColors: ["#e31a1c", "#9a4d00"]
+dark:
+nodeColors: ["#f94144", "#f9c74f"]
+:::
+```
+
+:::graph
+src: /graph.json
+light:
+nodeColors: ["#e31a1c", "#9a4d00"]
+dark:
+nodeColors: ["#f94144", "#f9c74f"]
 :::

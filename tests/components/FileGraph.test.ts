@@ -108,6 +108,26 @@ describe("FileGraph", () => {
     expect(currentLinkColor()).toBe("#8b949e");
   });
 
+  it("uses custom node color palettes", async () => {
+    wrapper = mount(FileGraph, {
+      props: { data, lightNodeColors: ["#111111"], darkNodeColors: ["#333333"] },
+    });
+    await flushPromises();
+
+    const lightNodeColor = graphStub.nodeColor.mock.calls[0][0] as (
+      node: (typeof data.nodes)[number],
+    ) => string;
+    expect(lightNodeColor(data.nodes[0])).toBe("#111111");
+
+    isDark.value = true;
+    await flushPromises();
+
+    const darkNodeColor = graphStub.nodeColor.mock.calls.at(-1)?.[0] as (
+      node: (typeof data.nodes)[number],
+    ) => string;
+    expect(darkNodeColor(data.nodes[0])).toBe("#333333");
+  });
+
   it("uses a custom link color in both themes", async () => {
     wrapper = mount(FileGraph, { props: { data, lineColor: "#123456" } });
     await flushPromises();
