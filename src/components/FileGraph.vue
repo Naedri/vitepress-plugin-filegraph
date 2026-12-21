@@ -1,18 +1,31 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, nextTick } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { withBase } from "vitepress";
+import type ForceGraph from "force-graph";
+import type { GraphData } from "@/build";
 
 const props = withDefaults(
   defineProps<{
-    graphPath?: string;
+    data?: GraphData;
+    src?: string;
+    height?: number;
+    fullscreen?: boolean;
   }>(),
   {
-    graphPath: "/graph.json",
+    src: "/graph.json",
+    height: 500,
+    fullscreen: true,
   },
 );
 
+type GraphInstance = InstanceType<typeof ForceGraph>;
+
 const container = ref<HTMLElement | null>(null);
 const isFullscreen = ref(false);
-let graphInstance: any = null;
+const isLoading = ref(true);
+const errorMessage = ref<string | null>(null);
+let graphInstance: GraphInstance | undefined;
+let disposed = false;
 const zoomDuration = 400;
 
 const getDimensions = () => {
@@ -24,16 +37,19 @@ const getDimensions = () => {
   }
   return {
     width: Math.min(688, container.value?.parentElement?.clientWidth || 688),
-    height: 500,
+    height: props.height,
   };
 };
 
+const disposeGraph = () => {
+  graphInstance?._destructor();
+  graphInstance = undefined;
+};
+
 const handleResize = () => {
-  if (graphInstance) {
-    const { width, height } = getDimensions();
-    graphInstance.width(width).height(height);
-    graphInstance.zoomToFit(zoomDuration);
-  }
+  if (!graphInstance || disposed) return;
+  const { width, height } = getDimensions();
+  graphInstance.width(width).height(height).zoomToFit(zoomDuration);
 };
 
 const toggleFullscreen = async () => {
@@ -42,17 +58,30 @@ const toggleFullscreen = async () => {
   handleResize();
 };
 
+const showError = (error: unknown) => {
+  if (disposed) return;
+  errorMessage.value = error instanceof Error ? error.message : String(error);
+  isLoading.value = false;
+  disposeGraph();
+};
+
 onMounted(async () => {
-  const ForceGraph = (await import("force-graph")).default as any;
-
   try {
-    const res = await fetch(props.graphPath);
-    if (!res.ok) throw new Error(`Failed to fetch: ${res.status}`);
+    let data = props.data;
+    if (!data) {
+      const response = await fetch(withBase(props.src));
+      if (!response.ok) throw new Error(`Failed to fetch: ${response.status}`);
+      data = (await response.json()) as GraphData;
+    }
+    if (disposed || !container.value) return;
 
-    const data = await res.json();
+    const { default: ForceGraph } = await import("force-graph");
+    if (disposed || !container.value) return;
+
     const { width, height } = getDimensions();
-
-    graphInstance = ForceGraph()(container.value!)
+    const instance = new ForceGraph(container.value);
+    graphInstance = instance;
+    instance
       .graphData(data)
       .width(width)
       .height(height)
@@ -61,26 +90,49 @@ onMounted(async () => {
       .nodeAutoColorBy("group")
       .linkDirectionalParticles(1)
       .cooldownTicks(40)
-      .onNodeClick((node: any) => {
-        window.location.href = "/" + node.id;
+      .onNodeClick((node) => {
+        window.location.href = withBase(`/${node.id}`);
       });
+    instance.onEngineStop(() => {
+      if (!disposed) instance.zoomToFit(600, 40);
+    });
 
-    graphInstance.onEngineStop(() => graphInstance.zoomToFit(600, 40));
     window.addEventListener("resize", handleResize);
-  } catch (err) {
-    console.error("Graph initialization failed:", err);
+    isLoading.value = false;
+  } catch (error) {
+    showError(error);
   }
 });
 
-onUnmounted(() => window.removeEventListener("resize", handleResize));
+onBeforeUnmount(() => {
+  disposed = true;
+  window.removeEventListener("resize", handleResize);
+  disposeGraph();
+});
 </script>
 
 <template>
-  <div :class="['graph-wrapper', { 'is-fullscreen': isFullscreen }]">
-    <button :class="['fullscreen-btn', 'alt', { active: isFullscreen }]" @click="toggleFullscreen">
+  <div class="graph-wrapper" :class="{ 'is-fullscreen': isFullscreen }">
+    <p v-if="isLoading" class="graph-status" role="status">Loading graph…</p>
+    <p v-else-if="errorMessage !== null" class="graph-status graph-error" role="alert">
+      Failed to load graph: {{ errorMessage }}
+    </p>
+    <div
+      v-show="!isLoading && errorMessage === null"
+      ref="container"
+      class="graph-container"
+      :style="{ height: isFullscreen ? '100vh' : `${height}px` }"
+    />
+    <button
+      v-if="fullscreen"
+      class="fullscreen-btn alt"
+      :class="{ active: isFullscreen }"
+      type="button"
+      :aria-pressed="isFullscreen"
+      @click="toggleFullscreen"
+    >
       {{ isFullscreen ? "Exit" : "Full Screen" }}
     </button>
-    <div ref="container" class="graph-container" />
   </div>
 </template>
 
@@ -97,13 +149,27 @@ onUnmounted(() => window.removeEventListener("resize", handleResize));
 
 .graph-wrapper.is-fullscreen {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100vw;
   height: 100vh;
   z-index: 100;
   margin: 0;
   border-radius: 0;
+}
+
+.graph-container {
+  width: 100%;
+}
+
+.graph-status {
+  margin: 0;
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--vp-c-text-2);
+}
+
+.graph-error {
+  color: var(--vp-c-danger-1, #d44);
 }
 
 .fullscreen-btn {
