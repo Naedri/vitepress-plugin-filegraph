@@ -36,12 +36,33 @@ const DEFAULT_IGNORE = [
   "index.md",
 ];
 
+function resolveInternalLink(target: string, source: string): string | undefined {
+  let destination = target.trim();
+
+  if (destination.startsWith("<")) {
+    const end = destination.indexOf(">");
+    if (end === -1) return undefined;
+    destination = destination.slice(1, end);
+  } else {
+    destination = destination.split(/\s+/, 1)[0];
+  }
+
+  destination = destination.split(/[?#]/, 1)[0];
+  if (!destination || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(destination)) {
+    return undefined;
+  }
+
+  const rootRelative = destination.startsWith("/");
+  const id = destination.replace(/^\//, "").replace(/\.md$/, "");
+  return rootRelative ? id : path.posix.normalize(path.posix.join(path.posix.dirname(source), id));
+}
+
 export async function generateGraph(options: GenerateGraphOptions = {}): Promise<GraphData> {
   const docsDir = options.docsDir ?? "docs";
   const outputPath = options.outputPath ?? path.join(docsDir, "public/graph.json");
   const ignore = [...DEFAULT_IGNORE, ...(options.ignore ?? [])];
 
-  const files = await fg(["**/*.md"], { cwd: docsDir, ignore });
+  const files = (await fg(["**/*.md"], { cwd: docsDir, ignore })).sort();
 
   const nodes: GraphNode[] = [];
   const links: GraphLink[] = [];
@@ -66,16 +87,8 @@ export async function generateGraph(options: GenerateGraphOptions = {}): Promise
     const matches = [...content.matchAll(/\[.*?\]\((.*?)\)/g)];
 
     for (const m of matches) {
-      let target = m[1];
-
-      if (target.startsWith("http") || target.startsWith("//")) {
-        continue;
-      }
-
-      target = target.replace(/^\//, "");
-      target = target.replace(/\.md$/, "");
-
-      if (!pageSet.has(target)) continue;
+      const target = resolveInternalLink(m[1], source);
+      if (!target || !pageSet.has(target)) continue;
 
       links.push({ source, target });
     }

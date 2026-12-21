@@ -1,0 +1,3 @@
+# Excluded index
+
+[API](/api)
