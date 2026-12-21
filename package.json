@@ -49,6 +49,7 @@
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
+    "dompurify": "^3.5.2",
     "fast-glob": "^3.3.3",
     "force-graph": "^1.49.0"
   },
@@ -58,6 +59,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/language-core": "^3.4.2",
     "@vue/test-utils": "^2.6.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
     "lint-staged": "^15.5.2",
     "markdown-it": "^14.3.4",
@@ -70,6 +72,10 @@
     "vitepress": "^1.6.4",
     "vitest": "^3.2.7",
     "vue": "^3.5.47"
+  },
+  "peerDependencies": {
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.0"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged",

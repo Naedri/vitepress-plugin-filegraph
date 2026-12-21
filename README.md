@@ -72,7 +72,7 @@ height: 500
 fullscreen: true
 fullscreenLabel: "Full screen"
 downloadLabel: "Download JSON"
-lineColor: "#999999"
+lineColor: "#666666"
 light:
 lineColor: "#1565c0"
 dark:
@@ -91,7 +91,7 @@ lineColor: "#4fc3f7"
 
 Use `light:` and `dark:` blocks with `lineColor` to override the link color for each theme. A theme-specific value takes precedence over `lineColor`; otherwise, the default theme colors are used.
 
-The download button saves the file referenced by `src`. The component resolves `src` and node navigation with the VitePress base. It can also receive data directly through its `data` prop when used outside the Markdown container.
+Button labels support sanitized HTML. The graph includes a pages list, fullscreen mode, reduced-motion support, and a download button; it can also receive data directly through its `data` prop.
 
 ## Demo and validation
 

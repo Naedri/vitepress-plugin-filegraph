@@ -22,7 +22,15 @@ export default defineConfig({
       cssFileName: "style",
     },
     rollupOptions: {
-      external: ["vue", "vitepress", "force-graph", "markdown-it", "fast-glob", /^node:/],
+      external: [
+        "vue",
+        "vitepress",
+        "force-graph",
+        "dompurify",
+        "markdown-it",
+        "fast-glob",
+        /^node:/,
+      ],
     },
   },
 });
