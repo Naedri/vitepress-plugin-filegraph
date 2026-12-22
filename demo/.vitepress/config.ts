@@ -21,6 +21,17 @@ export default async () => {
         },
       },
     },
+    themeConfig: {
+      socialLinks: [
+        {
+          icon: "github",
+          link: "https://github.com/Naedri/vitepress-plugin-filegraph",
+        },
+      ],
+      footer: {
+        copyright: "License MIT",
+      },
+    },
     markdown: {
       config(md) {
         fileGraphPlugin(md);
