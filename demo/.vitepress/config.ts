@@ -34,7 +34,7 @@ export default async () => {
     },
     markdown: {
       config(md) {
-        fileGraphPlugin(md);
+        fileGraphPlugin(md as unknown as Parameters<typeof fileGraphPlugin>[0]);
       },
     },
   });
